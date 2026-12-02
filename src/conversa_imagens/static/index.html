@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conversor de Imagens</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container">
+      <h1>Conversor de Imagens</h1>
+      <p class="muted">Converta, redimensione e ajuste imagens e salve o resultado em uma pasta do seu computador.</p>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <section class="card files-card" aria-labelledby="files-title">
+      <div class="card-header">
+        <h2 id="files-title">Imagens</h2>
+        <button type="button" class="btn btn-ghost" id="clear-files" data-lockable>Limpar lista</button>
+      </div>
+
+      <div class="drop-zone" id="drop-zone">
+        <p>Arraste as imagens para cá ou</p>
+        <button type="button" class="btn" id="pick-files" data-lockable>Escolher imagens</button>
+        <input type="file" id="file-input" accept="image/*" multiple hidden>
+      </div>
+
+      <ul class="file-list" id="file-list" aria-label="Imagens selecionadas"></ul>
+    </section>
+
+    <div class="side stack">
+      <section class="card" aria-labelledby="folder-title">
+        <h2 id="folder-title">Pasta de destino</h2>
+        <button type="button" class="btn" id="folder-button">Escolher pasta de destino</button>
+        <p class="muted" id="folder-name">Nenhuma pasta escolhida.</p>
+        <p class="alert" id="folder-warning" hidden>
+          Seu navegador não permite escolher a pasta de destino. Use o Google Chrome ou o Microsoft Edge.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="options-title">
+        <h2 id="options-title">Opções</h2>
+
+        <div class="field">
+          <label for="format">Formato de saída</label>
+          <select id="format" data-lockable></select>
+        </div>
+
+        <div class="field">
+          <label for="quality">Qualidade: <output id="quality-value" for="quality">85</output></label>
+          <input type="range" id="quality" min="1" max="100" value="85" data-lockable>
+          <p class="hint" id="quality-hint" hidden>A qualidade só se aplica aos formatos JPEG e WebP.</p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Redimensionar</legend>
+          <div class="checks">
+            <label><input type="radio" name="resize_mode" value="none" checked data-lockable> Não redimensionar</label>
+            <label><input type="radio" name="resize_mode" value="percent" data-lockable> Percentual</label>
+            <label><input type="radio" name="resize_mode" value="dimensions" data-lockable> Dimensões</label>
+          </div>
+
+          <div class="field" id="percent-field" hidden>
+            <label for="scale-percent">Percentual (1 a 1000)</label>
+            <input type="number" id="scale-percent" min="1" max="1000" step="1" value="100" data-lockable>
+          </div>
+
+          <div id="dimension-fields" hidden>
+            <div class="grid-2">
+              <div class="field">
+                <label for="width">Largura (px)</label>
+                <input type="number" id="width" min="1" step="1" inputmode="numeric" data-lockable>
+              </div>
+              <div class="field">
+                <label for="height">Altura (px)</label>
+                <input type="number" id="height" min="1" step="1" inputmode="numeric" data-lockable>
+              </div>
+            </div>
+            <div class="checks">
+              <label><input type="checkbox" id="keep-aspect" checked data-lockable> Manter proporção</label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Transformações</legend>
+          <div class="field">
+            <label for="rotate">Rotação (sentido horário)</label>
+            <select id="rotate" data-lockable>
+              <option value="0" selected>0°</option>
+              <option value="90">90°</option>
+              <option value="180">180°</option>
+              <option value="270">270°</option>
+            </select>
+          </div>
+          <div class="checks">
+            <label><input type="checkbox" id="flip-horizontal" data-lockable> Espelhar horizontalmente</label>
+            <label><input type="checkbox" id="flip-vertical" data-lockable> Espelhar verticalmente</label>
+            <label><input type="checkbox" id="grayscale" data-lockable> Escala de cinza</label>
+            <label><input type="checkbox" id="strip-metadata" data-lockable> Remover metadados (EXIF)</label>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="card" aria-labelledby="convert-title">
+        <h2 id="convert-title">Converter</h2>
+        <button type="button" class="btn btn-primary btn-block" id="convert" disabled>Converter</button>
+        <progress id="progress" value="0" max="1"></progress>
+        <p id="summary" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
