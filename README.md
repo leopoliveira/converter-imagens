@@ -6,22 +6,26 @@ Formatos de saída: PNG, JPEG, WebP, BMP, TIFF e GIF. Opções de conversão: qu
 
 ## Uso rápido (Windows)
 
-Dê dois cliques em **`Iniciar.bat`**. Ele prepara o ambiente, inicia o servidor e abre o navegador em http://127.0.0.1:8000. Para encerrar, feche a janela preta.
+Não é preciso saber programar nem ter Python instalado. Basta ter internet na primeira execução.
 
-Se o `uv` não estiver instalado, a janela mostra o comando para instalá-lo.
+1. **`Instalar.bat`** (opcional): instala o `uv` e prepara o ambiente, incluindo o Python. Só precisa rodar uma vez.
+2. **`Iniciar.bat`**: abre o programa. Se o ambiente ainda não estiver pronto, ele chama o `Instalar.bat` sozinho. O navegador abre em http://127.0.0.1:8000. Para encerrar, feche a janela preta.
 
-## Requisitos
+Use o Google Chrome ou o Microsoft Edge, que permitem escolher a pasta de destino.
 
-- Python 3.12+
-- [uv](https://docs.astral.sh/uv/)
+## Desenvolvimento
 
-## Instalação
+### Requisitos
+
+- [uv](https://docs.astral.sh/uv/) (instala o Python 3.12 automaticamente)
+
+### Instalação
 
 ```bash
 uv sync
 ```
 
-## Execução
+### Execução
 
 ```bash
 uv run conversa-imagens
@@ -31,7 +35,7 @@ O navegador padrão abre automaticamente em http://127.0.0.1:8000 assim que o se
 
 A escolha de pasta de saída usa a File System Access API, que exige Google Chrome ou Microsoft Edge.
 
-## Testes
+### Testes
 
 ```bash
 uv run pytest
@@ -43,7 +47,7 @@ Cobertura com relatório no terminal:
 uv run pytest --cov=conversa_imagens --cov-report=term-missing
 ```
 
-## Qualidade de código
+### Qualidade de código
 
 ```bash
 uv run ruff check .
