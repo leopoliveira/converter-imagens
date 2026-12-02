@@ -15,6 +15,7 @@
   </header>
 
   <main class="container layout">
+    <div class="main-column">
     <section class="card files-card" aria-labelledby="files-title">
       <div class="card-header">
         <h2 id="files-title">Imagens</h2>
@@ -29,6 +30,14 @@
 
       <ul class="file-list" id="file-list" aria-label="Imagens selecionadas"></ul>
     </section>
+
+    <section class="card convert-card" aria-labelledby="convert-title">
+      <h2 id="convert-title">Converter</h2>
+      <button type="button" class="btn btn-primary btn-block" id="convert" disabled>Converter</button>
+      <progress id="progress" value="0" max="1"></progress>
+      <p id="summary" role="status" aria-live="polite"></p>
+    </section>
+    </div>
 
     <div class="side stack">
       <section class="card" aria-labelledby="folder-title">
@@ -102,13 +111,6 @@
             <label><input type="checkbox" id="strip-metadata" data-lockable> Remover metadados (EXIF)</label>
           </div>
         </fieldset>
-      </section>
-
-      <section class="card" aria-labelledby="convert-title">
-        <h2 id="convert-title">Converter</h2>
-        <button type="button" class="btn btn-primary btn-block" id="convert" disabled>Converter</button>
-        <progress id="progress" value="0" max="1"></progress>
-        <p id="summary" role="status" aria-live="polite"></p>
       </section>
     </div>
   </main>

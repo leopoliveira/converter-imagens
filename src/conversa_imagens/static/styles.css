@@ -92,6 +92,14 @@ h2 {
   padding-bottom: 32px;
 }
 
+.main-column {
+  display: contents;
+}
+
+.convert-card {
+  order: 1;
+}
+
 @media (min-width: 800px) {
   .layout {
     grid-template-columns: minmax(300px, 380px) 1fr;
@@ -100,6 +108,15 @@ h2 {
 
   .side {
     order: -1;
+  }
+
+  .main-column {
+    display: grid;
+    gap: 16px;
+  }
+
+  .convert-card {
+    order: 0;
   }
 }
 
