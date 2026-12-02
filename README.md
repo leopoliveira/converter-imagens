@@ -4,6 +4,12 @@ Conversor de imagens local com interface web. Roda em `127.0.0.1` e processa tud
 
 Formatos de saída: PNG, JPEG, WebP, BMP, TIFF e GIF. Opções de conversão: qualidade, redimensionamento (percentual ou dimensões, com ou sem proporção), rotação, espelhamento, escala de cinza e remoção de metadados (EXIF/ICC).
 
+## Uso rápido (Windows)
+
+Dê dois cliques em **`Iniciar.bat`**. Ele prepara o ambiente, inicia o servidor e abre o navegador em http://127.0.0.1:8000. Para encerrar, feche a janela preta.
+
+Se o `uv` não estiver instalado, a janela mostra o comando para instalá-lo.
+
 ## Requisitos
 
 - Python 3.12+
@@ -21,7 +27,7 @@ uv sync
 uv run conversa-imagens
 ```
 
-Depois, abra http://127.0.0.1:8000 no navegador.
+O navegador padrão abre automaticamente em http://127.0.0.1:8000 assim que o servidor estiver pronto.
 
 A escolha de pasta de saída usa a File System Access API, que exige Google Chrome ou Microsoft Edge.
 

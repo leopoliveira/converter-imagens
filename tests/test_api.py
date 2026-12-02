@@ -1,3 +1,4 @@
+import socket
 from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
@@ -240,8 +241,49 @@ def test_run_starts_uvicorn_on_localhost(monkeypatch: pytest.MonkeyPatch) -> Non
         calls["app"] = app
         calls.update(kwargs)
 
+    started: list[object] = []
+
+    class FakeThread:
+        def __init__(self, target: object, daemon: bool) -> None:
+            calls["thread_target"] = target
+            calls["daemon"] = daemon
+
+        def start(self) -> None:
+            started.append(self)
+
     monkeypatch.setattr(uvicorn, "run", fake_run)
+    monkeypatch.setattr("threading.Thread", FakeThread)
     main.run()
     assert calls["app"] is main.app
     assert calls["host"] == "127.0.0.1"
     assert calls["port"] == 8000
+    assert calls["thread_target"] is main._open_browser_when_ready
+    assert calls["daemon"] is True
+    assert len(started) == 1
+
+
+def test_open_browser_waits_for_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    states = iter([False, True])
+    opened: list[str] = []
+    monkeypatch.setattr(main, "_server_is_up", lambda: next(states))
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    monkeypatch.setattr("webbrowser.open", opened.append)
+    main._open_browser_when_ready()
+    assert opened == ["http://127.0.0.1:8000"]
+
+
+def test_open_browser_gives_up_after_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    opened: list[str] = []
+    monkeypatch.setattr(main, "BROWSER_WAIT_SECONDS", 0.0)
+    monkeypatch.setattr("webbrowser.open", opened.append)
+    main._open_browser_when_ready()
+    assert opened == []
+
+
+def test_server_is_up_detects_listening_socket(monkeypatch: pytest.MonkeyPatch) -> None:
+    with socket.socket() as server:
+        server.bind(("127.0.0.1", 0))
+        server.listen()
+        monkeypatch.setattr(main, "PORT", server.getsockname()[1])
+        assert main._server_is_up() is True
+    assert main._server_is_up() is False
