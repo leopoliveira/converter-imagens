@@ -30,6 +30,45 @@ def test_defaults() -> None:
     assert options.keep_aspect is True
     assert options.rotate == 0
     assert options.strip_metadata is False
+    assert options.sharpness == 0
+    assert options.brightness == 0
+    assert options.contrast == 0
+    assert options.saturation == 0
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("sharpness", -1),
+        ("sharpness", 101),
+        ("brightness", -101),
+        ("brightness", 101),
+        ("contrast", -101),
+        ("contrast", 101),
+        ("saturation", -101),
+        ("saturation", 101),
+    ],
+)
+def test_enhancement_out_of_range_is_rejected(field: str, value: int) -> None:
+    with pytest.raises(ValidationError):
+        ConversionOptions.model_validate({"format": "png", field: value})
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("sharpness", 100),
+        ("brightness", -100),
+        ("brightness", 100),
+        ("contrast", -100),
+        ("contrast", 100),
+        ("saturation", -100),
+        ("saturation", 100),
+    ],
+)
+def test_enhancement_limits_are_inclusive(field: str, value: int) -> None:
+    options = ConversionOptions.model_validate({"format": "png", field: value})
+    assert getattr(options, field) == value
 
 
 @pytest.mark.parametrize("rotate", [0, 90, 180, 270])

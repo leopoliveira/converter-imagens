@@ -24,6 +24,12 @@ def reopen(data: bytes) -> Image.Image:
     return image
 
 
+def pixel(image: Image.Image, xy: tuple[int, int]) -> tuple[int, ...]:
+    value = image.getpixel(xy)
+    assert isinstance(value, tuple)
+    return value
+
+
 @pytest.mark.parametrize(("fmt", "pillow_name"), PILLOW_NAMES)
 def test_every_format_round_trips(
     fmt: OutputFormat,
@@ -468,3 +474,132 @@ def test_conversion_options_are_not_mutated(
     options = ConversionOptions(format=OutputFormat.PNG, rotate=90)
     convert_image(encode(rgb_image), "a.png", options)
     assert options.rotate == 90
+
+
+def test_zero_adjustments_leave_pixels_untouched(
+    noisy_rgb_image: Image.Image,
+    encode: Encoder,
+    options_for: OptionsFactory,
+) -> None:
+    source = encode(noisy_rgb_image)
+    baseline = reopen(convert_image(source, "a.png", options_for(OutputFormat.PNG)).data)
+    zeroed = convert_image(
+        source,
+        "a.png",
+        options_for(OutputFormat.PNG, sharpness=0, brightness=0, contrast=0, saturation=0),
+    )
+    assert reopen(zeroed.data).tobytes() == baseline.tobytes()
+
+
+def test_brightness_lightens_and_darkens_mid_gray(
+    encode: Encoder,
+    options_for: OptionsFactory,
+) -> None:
+    source = encode(Image.new("RGB", (4, 4), (128, 128, 128)))
+    brighter = reopen(
+        convert_image(source, "a.png", options_for(OutputFormat.PNG, brightness=50)).data,
+    )
+    darker = reopen(
+        convert_image(source, "a.png", options_for(OutputFormat.PNG, brightness=-50)).data,
+    )
+    assert pixel(brighter, (0, 0))[0] > 128
+    assert pixel(darker, (0, 0))[0] < 128
+
+
+def test_contrast_widens_gap_between_dark_and_light(
+    encode: Encoder,
+    options_for: OptionsFactory,
+) -> None:
+    pair = Image.new("RGB", (2, 1), (100, 100, 100))
+    pair.putpixel((1, 0), (150, 150, 150))
+    result = convert_image(encode(pair), "a.png", options_for(OutputFormat.PNG, contrast=50))
+    adjusted = reopen(result.data)
+    assert pixel(adjusted, (1, 0))[0] - pixel(adjusted, (0, 0))[0] > 50
+
+
+def test_saturation_minus_100_turns_red_into_gray(
+    rgb_image: Image.Image,
+    encode: Encoder,
+    options_for: OptionsFactory,
+) -> None:
+    result = convert_image(
+        encode(rgb_image),
+        "a.png",
+        options_for(OutputFormat.PNG, saturation=-100),
+    )
+    red, green, blue = pixel(reopen(result.data), (0, 0))[:3]
+    assert red == green == blue
+
+
+def test_saturation_is_ignored_for_grayscale(
+    rgb_image: Image.Image,
+    encode: Encoder,
+    options_for: OptionsFactory,
+) -> None:
+    result = convert_image(
+        encode(rgb_image),
+        "a.png",
+        options_for(OutputFormat.PNG, grayscale=True, saturation=50),
+    )
+    assert reopen(result.data).mode == "L"
+
+
+def test_sharpness_changes_edges_only_when_positive(
+    encode: Encoder,
+    options_for: OptionsFactory,
+) -> None:
+    edge = Image.new("RGB", (16, 16), (200, 200, 200))
+    edge.paste((50, 50, 50), (0, 0, 8, 16))
+    source = encode(edge)
+    baseline = reopen(convert_image(source, "a.png", options_for(OutputFormat.PNG)).data)
+    sharpened = reopen(
+        convert_image(source, "a.png", options_for(OutputFormat.PNG, sharpness=100)).data,
+    )
+    unchanged = reopen(
+        convert_image(source, "a.png", options_for(OutputFormat.PNG, sharpness=0)).data,
+    )
+    assert sharpened.tobytes() != baseline.tobytes()
+    assert unchanged.tobytes() == baseline.tobytes()
+
+
+def test_rgba_alpha_is_preserved_after_all_adjustments(
+    rgba_image: Image.Image,
+    encode: Encoder,
+    options_for: OptionsFactory,
+) -> None:
+    result = convert_image(
+        encode(rgba_image),
+        "a.png",
+        options_for(
+            OutputFormat.PNG,
+            sharpness=50,
+            brightness=30,
+            contrast=20,
+            saturation=-40,
+        ),
+    )
+    reopened = reopen(result.data)
+    assert reopened.mode == "RGBA"
+    assert reopened.getchannel("A").tobytes() == rgba_image.getchannel("A").tobytes()
+
+
+def test_la_alpha_is_preserved_after_all_adjustments(
+    encode: Encoder,
+    options_for: OptionsFactory,
+) -> None:
+    source_image = Image.new("LA", (16, 16), (120, 200))
+    source_image.putpixel((0, 0), (120, 0))
+    result = convert_image(
+        encode(source_image),
+        "a.png",
+        options_for(
+            OutputFormat.PNG,
+            sharpness=50,
+            brightness=30,
+            contrast=20,
+            saturation=40,
+        ),
+    )
+    reopened = reopen(result.data)
+    assert reopened.mode == "LA"
+    assert reopened.getchannel("A").tobytes() == source_image.getchannel("A").tobytes()

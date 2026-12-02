@@ -175,6 +175,10 @@ def test_convert_missing_format_returns_422(
         {"resize_mode": "bogus"},
         {"scale_percent": "1001"},
         {"width": "0"},
+        {"sharpness": "-1"},
+        {"brightness": "101"},
+        {"contrast": "-101"},
+        {"saturation": "101"},
     ],
 )
 def test_convert_invalid_options_return_422(
@@ -185,6 +189,23 @@ def test_convert_invalid_options_return_422(
 ) -> None:
     response = convert_request(client, encode(rgb_image), **fields)
     assert response.status_code == 422
+
+
+def test_convert_accepts_adjustments(
+    client: TestClient,
+    rgb_image: Image.Image,
+    encode: Encoder,
+) -> None:
+    response = convert_request(
+        client,
+        encode(rgb_image),
+        sharpness="50",
+        brightness="20",
+        contrast="-10",
+        saturation="30",
+    )
+    assert response.status_code == 200
+    assert Image.open(BytesIO(response.content)).size == (120, 80)
 
 
 def test_convert_missing_file_returns_422(client: TestClient) -> None:

@@ -2,7 +2,7 @@ from io import BytesIO
 from pathlib import PureWindowsPath
 from typing import Any, Final
 
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps, UnidentifiedImageError
 
 from conversa_imagens import config
 from conversa_imagens.core.formats import FORMAT_SPECS
@@ -18,6 +18,11 @@ DEFAULT_STEM: Final = "imagem"
 PALETTE_COLORS: Final = 256
 TRANSPARENT_INDEX: Final = 255
 WEBP_METHOD: Final = 6
+SHARPNESS_RADIUS: Final = 2
+SHARPNESS_PERCENT_FACTOR: Final = 3
+SHARPNESS_THRESHOLD: Final = 3
+ALPHA_COLOR_MODES: Final[dict[str, str]] = {"RGBA": "RGB", "LA": "L"}
+GRAYSCALE_MODES: Final = frozenset({"L", "LA"})
 JPEG_OR_BMP_FLATTEN: Final = frozenset({OutputFormat.JPEG, OutputFormat.BMP})
 METADATA_FORMATS: Final = frozenset(
     {OutputFormat.JPEG, OutputFormat.WEBP, OutputFormat.PNG, OutputFormat.TIFF}
@@ -65,6 +70,7 @@ def convert_image(
         image = image.convert("LA" if _has_alpha(image) else "L")
     image = _rotate_and_flip(image, options)
     image = _resize(image, options)
+    image = _enhance(image, options)
     image = _adapt_for_format(image, options.format)
 
     buffer = BytesIO()
@@ -170,6 +176,37 @@ def _fit_dimensions(
 
 def _clamp(value: int) -> int:
     return max(1, min(value, config.MAX_DIMENSION))
+
+
+def _enhance(image: Image.Image, options: ConversionOptions) -> Image.Image:
+    if not (options.sharpness or options.brightness or options.contrast or options.saturation):
+        return image
+    if image.mode not in ALPHA_COLOR_MODES:
+        return _adjust(image, options)
+    alpha = image.getchannel("A")
+    enhanced = _adjust(image.convert(ALPHA_COLOR_MODES[image.mode]), options)
+    result = enhanced.convert(image.mode)
+    result.putalpha(alpha)
+    return result
+
+
+def _adjust(image: Image.Image, options: ConversionOptions) -> Image.Image:
+    result = image
+    if options.brightness:
+        result = ImageEnhance.Brightness(result).enhance(1 + options.brightness / 100)
+    if options.contrast:
+        result = ImageEnhance.Contrast(result).enhance(1 + options.contrast / 100)
+    if options.saturation and result.mode not in GRAYSCALE_MODES:
+        result = ImageEnhance.Color(result).enhance(1 + options.saturation / 100)
+    if options.sharpness:
+        result = result.filter(
+            ImageFilter.UnsharpMask(
+                radius=SHARPNESS_RADIUS,
+                percent=options.sharpness * SHARPNESS_PERCENT_FACTOR,
+                threshold=SHARPNESS_THRESHOLD,
+            ),
+        )
+    return result
 
 
 def _adapt_for_format(image: Image.Image, output: OutputFormat) -> Image.Image:

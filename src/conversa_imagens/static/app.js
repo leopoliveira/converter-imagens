@@ -35,6 +35,15 @@ const elements = {
   flipVertical: byId("flip-vertical"),
   grayscale: byId("grayscale"),
   stripMetadata: byId("strip-metadata"),
+  sharpness: byId("sharpness"),
+  sharpnessValue: byId("sharpness-value"),
+  brightness: byId("brightness"),
+  brightnessValue: byId("brightness-value"),
+  contrast: byId("contrast"),
+  contrastValue: byId("contrast-value"),
+  saturation: byId("saturation"),
+  saturationValue: byId("saturation-value"),
+  resetAdjustments: byId("reset-adjustments"),
   convert: byId("convert"),
   progress: byId("progress"),
   summary: byId("summary"),
@@ -46,6 +55,13 @@ const resizeRadios = [...document.querySelectorAll('input[name="resize_mode"]')]
 const STATUS_LABELS = {
   pending: "Pendente",
   converting: "Convertendo…",
+};
+
+const ADJUSTMENT_BOUNDS = {
+  sharpness: { label: "A nitidez", min: 0, max: 100 },
+  brightness: { label: "O brilho", min: -100, max: 100 },
+  contrast: { label: "O contraste", min: -100, max: 100 },
+  saturation: { label: "A saturação", min: -100, max: 100 },
 };
 
 function element(tag, properties = {}, children = []) {
@@ -106,6 +122,7 @@ function refreshControls() {
   const supportsQuality = Boolean(currentFormat()?.supports_quality);
   elements.quality.disabled = state.running || !supportsQuality;
   elements.qualityHint.hidden = supportsQuality;
+  elements.saturation.disabled = state.running || elements.grayscale.checked;
 
   const mode = readResizeMode();
   elements.percentField.hidden = mode !== "percent";
@@ -133,11 +150,31 @@ function readOptions() {
     flipVertical: elements.flipVertical.checked,
     grayscale: elements.grayscale.checked,
     stripMetadata: elements.stripMetadata.checked,
+    sharpness: Number(elements.sharpness.value),
+    brightness: Number(elements.brightness.value),
+    contrast: Number(elements.contrast.value),
+    saturation: Number(elements.saturation.value),
   };
 }
 
+function updateAdjustmentOutput(name) {
+  const number = Number(elements[name].value);
+  elements[`${name}Value`].textContent = number > 0 ? `+${number}` : String(number);
+}
+
+function setAdjustment(name, value) {
+  elements[name].value = String(value);
+  updateAdjustmentOutput(name);
+}
+
+function resetAdjustments() {
+  for (const name of Object.keys(ADJUSTMENT_BOUNDS)) {
+    setAdjustment(name, 0);
+  }
+}
+
 function isIntegerInRange(value, min, max) {
-  if (!/^\d+$/.test(value)) return false;
+  if (!/^-?\d+$/.test(value)) return false;
   const number = Number(value);
   return number >= min && number <= max;
 }
@@ -158,6 +195,11 @@ function validateOptions(options) {
     }
     if (options.height && !isIntegerInRange(options.height, 1, Infinity)) {
       return "A altura deve ser um número inteiro positivo.";
+    }
+  }
+  for (const [name, { label, min, max }] of Object.entries(ADJUSTMENT_BOUNDS)) {
+    if (!isIntegerInRange(String(options[name]), min, max)) {
+      return `${label} deve ser um número inteiro entre ${min} e ${max}.`;
     }
   }
   return null;
@@ -351,6 +393,10 @@ function buildForm(file, options) {
   form.append("flip_vertical", String(options.flipVertical));
   form.append("grayscale", String(options.grayscale));
   form.append("strip_metadata", String(options.stripMetadata));
+  form.append("sharpness", String(options.sharpness));
+  form.append("brightness", String(options.brightness));
+  form.append("contrast", String(options.contrast));
+  form.append("saturation", String(options.saturation));
   return form;
 }
 
@@ -526,6 +572,14 @@ function bindEvents() {
   for (const radio of resizeRadios) {
     radio.addEventListener("change", refreshControls);
   }
+  for (const name of Object.keys(ADJUSTMENT_BOUNDS)) {
+    elements[name].addEventListener("input", () => updateAdjustmentOutput(name));
+  }
+  elements.resetAdjustments.addEventListener("click", resetAdjustments);
+  elements.grayscale.addEventListener("change", () => {
+    if (elements.grayscale.checked) setAdjustment("saturation", 0);
+    refreshControls();
+  });
   elements.convert.addEventListener("click", convertAll);
 }
 

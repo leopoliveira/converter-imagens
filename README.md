@@ -2,7 +2,7 @@
 
 Conversor de imagens local com interface web. Roda em `127.0.0.1` e processa tudo na sua máquina.
 
-Formatos de saída: PNG, JPEG, WebP, BMP, TIFF e GIF. Opções de conversão: qualidade, redimensionamento (percentual ou dimensões, com ou sem proporção), rotação, espelhamento, escala de cinza e remoção de metadados (EXIF/ICC).
+Formatos de saída: PNG, JPEG, WebP, BMP, TIFF e GIF. Opções de conversão: qualidade, redimensionamento (percentual ou dimensões, com ou sem proporção), rotação, espelhamento, escala de cinza, remoção de metadados (EXIF/ICC) e ajustes de imagem (nitidez, brilho, contraste e saturação). Os ajustes melhoram a aparência, mas não recuperam detalhes perdidos.
 
 ## Uso rápido (Windows)
 

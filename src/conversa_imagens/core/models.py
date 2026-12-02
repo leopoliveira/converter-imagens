@@ -42,6 +42,10 @@ class ConversionOptions(BaseModel):
     flip_vertical: bool = False
     strip_metadata: bool = False
     grayscale: bool = False
+    sharpness: Annotated[int, Field(ge=0, le=100)] = 0
+    brightness: Annotated[int, Field(ge=-100, le=100)] = 0
+    contrast: Annotated[int, Field(ge=-100, le=100)] = 0
+    saturation: Annotated[int, Field(ge=-100, le=100)] = 0
 
     @field_validator("width", "height", mode="before")
     @classmethod

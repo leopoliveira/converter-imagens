@@ -111,6 +111,28 @@
             <label><input type="checkbox" id="strip-metadata" data-lockable> Remover metadados (EXIF)</label>
           </div>
         </fieldset>
+
+        <fieldset class="field">
+          <legend>Ajustes de imagem</legend>
+          <div class="field">
+            <label for="sharpness">Nitidez: <output id="sharpness-value" for="sharpness">0</output></label>
+            <input type="range" id="sharpness" min="0" max="100" value="0" data-lockable>
+          </div>
+          <div class="field">
+            <label for="brightness">Brilho: <output id="brightness-value" for="brightness">0</output></label>
+            <input type="range" id="brightness" min="-100" max="100" value="0" data-lockable>
+          </div>
+          <div class="field">
+            <label for="contrast">Contraste: <output id="contrast-value" for="contrast">0</output></label>
+            <input type="range" id="contrast" min="-100" max="100" value="0" data-lockable>
+          </div>
+          <div class="field">
+            <label for="saturation">Saturação: <output id="saturation-value" for="saturation">0</output></label>
+            <input type="range" id="saturation" min="-100" max="100" value="0" data-lockable>
+          </div>
+          <button type="button" class="btn btn-ghost" id="reset-adjustments" data-lockable>Restaurar ajustes</button>
+          <p class="hint">Os ajustes melhoram a aparência, mas não recuperam detalhes perdidos.</p>
+        </fieldset>
       </section>
     </div>
   </main>
